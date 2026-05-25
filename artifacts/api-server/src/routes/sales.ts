@@ -100,11 +100,17 @@ router.patch("/sales/:id", async (req, res): Promise<void> => {
   const body = UpdateSaleBody.parse(req.body);
 
   const updateData: Record<string, unknown> = { updatedAt: new Date() };
-  if (body.paymentStatus !== null && body.paymentStatus !== undefined) updateData.paymentStatus = body.paymentStatus;
-  if (body.paymentMode !== null && body.paymentMode !== undefined) updateData.paymentMode = body.paymentMode;
-  if (body.orderNotes !== null && body.orderNotes !== undefined) updateData.orderNotes = body.orderNotes;
-  if (body.discount !== null && body.discount !== undefined) updateData.discount = String(body.discount);
-  if (body.finalAmount !== null && body.finalAmount !== undefined) updateData.finalAmount = String(body.finalAmount);
+  if (body.customerName != null) updateData.customerName = body.customerName;
+  if (body.contactNumber != null) updateData.contactNumber = body.contactNumber;
+  if (body.perfumeName != null) updateData.perfumeName = body.perfumeName;
+  if (body.bottleSize != null) updateData.bottleSize = body.bottleSize;
+  if (body.quantity != null) updateData.quantity = body.quantity;
+  if (body.sellingPrice != null) updateData.sellingPrice = String(body.sellingPrice);
+  if (body.paymentStatus != null) updateData.paymentStatus = body.paymentStatus;
+  if (body.paymentMode != null) updateData.paymentMode = body.paymentMode;
+  if (body.orderNotes != null) updateData.orderNotes = body.orderNotes;
+  if (body.discount != null) updateData.discount = String(body.discount);
+  if (body.finalAmount != null) updateData.finalAmount = String(body.finalAmount);
 
   const [sale] = await db
     .update(salesTable)

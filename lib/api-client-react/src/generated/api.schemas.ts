@@ -38,7 +38,8 @@ export interface SaleInput {
   /** @nullable */
   customerId?: number | null;
   customerName: string;
-  contactNumber: string;
+  /** @nullable */
+  contactNumber?: string | null;
   perfumeName: string;
   /** @nullable */
   productId?: number | null;
@@ -55,15 +56,27 @@ export interface SaleInput {
 
 export interface SaleUpdate {
   /** @nullable */
-  paymentStatus?: string | null;
+  customerName?: string | null;
   /** @nullable */
-  paymentMode?: string | null;
+  contactNumber?: string | null;
   /** @nullable */
-  orderNotes?: string | null;
+  perfumeName?: string | null;
+  /** @nullable */
+  bottleSize?: string | null;
+  /** @nullable */
+  quantity?: number | null;
+  /** @nullable */
+  sellingPrice?: number | null;
   /** @nullable */
   discount?: number | null;
   /** @nullable */
   finalAmount?: number | null;
+  /** @nullable */
+  paymentMode?: string | null;
+  /** @nullable */
+  paymentStatus?: string | null;
+  /** @nullable */
+  orderNotes?: string | null;
 }
 
 export interface Customer {
@@ -81,7 +94,8 @@ export interface Customer {
 
 export interface CustomerInput {
   name: string;
-  contactNumber: string;
+  /** @nullable */
+  contactNumber?: string | null;
   /** @nullable */
   email?: string | null;
   /** @nullable */

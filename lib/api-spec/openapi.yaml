@@ -697,11 +697,17 @@ components:
     SaleUpdate:
       type: object
       properties:
-        paymentStatus: { type: ["string", "null"] }
-        paymentMode: { type: ["string", "null"] }
-        orderNotes: { type: ["string", "null"] }
+        customerName: { type: ["string", "null"] }
+        contactNumber: { type: ["string", "null"] }
+        perfumeName: { type: ["string", "null"] }
+        bottleSize: { type: ["string", "null"] }
+        quantity: { type: ["integer", "null"] }
+        sellingPrice: { type: ["number", "null"] }
         discount: { type: ["number", "null"] }
         finalAmount: { type: ["number", "null"] }
+        paymentMode: { type: ["string", "null"] }
+        paymentStatus: { type: ["string", "null"] }
+        orderNotes: { type: ["string", "null"] }
 
     # ── Customer ──────────────────────────────────────────────────────────────
     Customer:
