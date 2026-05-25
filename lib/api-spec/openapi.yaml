@@ -678,11 +678,11 @@ components:
 
     SaleInput:
       type: object
-      required: [customerName, contactNumber, perfumeName, bottleSize, quantity, sellingPrice, discount, finalAmount, paymentMode, paymentStatus]
+      required: [customerName, perfumeName, bottleSize, quantity, sellingPrice, discount, finalAmount, paymentMode, paymentStatus]
       properties:
         customerId: { type: ["integer", "null"] }
         customerName: { type: string }
-        contactNumber: { type: string }
+        contactNumber: { type: ["string", "null"] }
         perfumeName: { type: string }
         productId: { type: ["integer", "null"] }
         bottleSize: { type: string }
@@ -719,10 +719,10 @@ components:
 
     CustomerInput:
       type: object
-      required: [name, contactNumber]
+      required: [name]
       properties:
         name: { type: string }
-        contactNumber: { type: string }
+        contactNumber: { type: ["string", "null"] }
         email: { type: ["string", "null"] }
         address: { type: ["string", "null"] }
 
