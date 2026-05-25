@@ -241,6 +241,14 @@ export const UpdateCustomerResponse = zod.object({
 
 
 /**
+ * @summary Delete a customer
+ */
+export const DeleteCustomerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get all sales for a customer
  */
 export const GetCustomerSalesParams = zod.object({
@@ -442,6 +450,14 @@ export const UpdateOilResponse = zod.object({
 
 
 /**
+ * @summary Delete an oil inventory record
+ */
+export const DeleteOilParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List all bottle inventory
  */
 export const ListBottlesResponseItem = zod.object({
@@ -496,6 +512,14 @@ export const UpdateBottleResponse = zod.object({
 
 
 /**
+ * @summary Delete a bottle inventory record
+ */
+export const DeleteBottleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List cash and bank transactions
  */
 export const ListTransactionsQueryParams = zod.object({
@@ -523,6 +547,14 @@ export const CreateTransactionBody = zod.object({
   "mode": zod.string(),
   "description": zod.string(),
   "referenceId": zod.number().nullish()
+})
+
+
+/**
+ * @summary Delete a transaction record
+ */
+export const DeleteTransactionParams = zod.object({
+  "id": zod.coerce.number()
 })
 
 

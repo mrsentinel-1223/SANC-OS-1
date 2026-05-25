@@ -30,6 +30,13 @@ router.post("/transactions", async (req, res) => {
   res.status(201).json(formatTransaction(txn));
 });
 
+router.delete("/transactions/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  const [deleted] = await db.delete(transactionsTable).where(eq(transactionsTable.id, id)).returning();
+  if (!deleted) { res.status(404).json({ error: "Transaction not found" }); return; }
+  res.status(204).end();
+});
+
 router.get("/transactions/balance", async (_req, res) => {
   // Sum income by payment mode
   const incomeRows = await db

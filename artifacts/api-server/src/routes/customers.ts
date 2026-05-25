@@ -43,6 +43,13 @@ router.patch("/customers/:id", async (req, res): Promise<void> => {
   res.json(formatCustomer(customer));
 });
 
+router.delete("/customers/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  const [deleted] = await db.delete(customersTable).where(eq(customersTable.id, id)).returning();
+  if (!deleted) { res.status(404).json({ error: "Customer not found" }); return; }
+  res.status(204).end();
+});
+
 router.get("/customers/:id/sales", async (req, res) => {
   const id = parseInt(req.params.id);
   const sales = await db

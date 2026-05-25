@@ -50,6 +50,13 @@ router.patch("/inventory/oils/:id", async (req, res): Promise<void> => {
   res.json(formatOil(oil));
 });
 
+router.delete("/inventory/oils/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  const [deleted] = await db.delete(inventoryOilsTable).where(eq(inventoryOilsTable.id, id)).returning();
+  if (!deleted) { res.status(404).json({ error: "Oil not found" }); return; }
+  res.status(204).end();
+});
+
 // ─── Bottles ──────────────────────────────────────────────────────────────────
 router.get("/inventory/bottles", async (_req, res) => {
   const bottles = await db.select().from(inventoryBottlesTable);
@@ -86,6 +93,13 @@ router.patch("/inventory/bottles/:id", async (req, res): Promise<void> => {
 
   if (!bottle) { res.status(404).json({ error: "Bottle not found" }); return; }
   res.json(formatBottle(bottle));
+});
+
+router.delete("/inventory/bottles/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id);
+  const [deleted] = await db.delete(inventoryBottlesTable).where(eq(inventoryBottlesTable.id, id)).returning();
+  if (!deleted) { res.status(404).json({ error: "Bottle not found" }); return; }
+  res.status(204).end();
 });
 
 function formatOil(o: typeof inventoryOilsTable.$inferSelect) {
