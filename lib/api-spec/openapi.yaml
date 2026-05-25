@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: The SANC Theory - Luxury Perfume Brand Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: sales
+    description: Sales management
+  - name: customers
+    description: Customer management
+  - name: products
+    description: Perfume product management
+  - name: inventory-oils
+    description: Perfume oil inventory
+  - name: inventory-bottles
+    description: Bottle inventory
+  - name: transactions
+    description: Cash and bank transactions
+  - name: analytics
+    description: Dashboard analytics
+  - name: invoices
+    description: Invoice management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +39,892 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── SALES ─────────────────────────────────────────────────────────────────
+  /sales:
+    get:
+      operationId: listSales
+      tags: [sales]
+      summary: List all sales
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: ["string", "null"] }
+        - name: endDate
+          in: query
+          schema: { type: ["string", "null"] }
+        - name: status
+          in: query
+          schema: { type: ["string", "null"] }
+        - name: customerId
+          in: query
+          schema: { type: ["integer", "null"] }
+      responses:
+        "200":
+          description: List of sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Sale" }
+    post:
+      operationId: createSale
+      tags: [sales]
+      summary: Record a new sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaleInput" }
+      responses:
+        "201":
+          description: Sale created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sale" }
+
+  /sales/{id}:
+    get:
+      operationId: getSale
+      tags: [sales]
+      summary: Get sale by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Sale details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sale" }
+    patch:
+      operationId: updateSale
+      tags: [sales]
+      summary: Update a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SaleUpdate" }
+      responses:
+        "200":
+          description: Updated sale
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sale" }
+    delete:
+      operationId: deleteSale
+      tags: [sales]
+      summary: Delete a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /sales/{id}/mark-paid:
+    patch:
+      operationId: markSalePaid
+      tags: [sales]
+      summary: Mark a pending sale as paid
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Sale marked paid
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sale" }
+
+  # ─── CUSTOMERS ─────────────────────────────────────────────────────────────
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List all customers
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Customer" }
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerInput" }
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get customer by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Customer details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerUpdate" }
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+
+  /customers/{id}/sales:
+    get:
+      operationId: getCustomerSales
+      tags: [customers]
+      summary: Get all sales for a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Customer sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Sale" }
+
+  # ─── PRODUCTS ──────────────────────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all perfume products
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a perfume product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Product details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUpdate" }
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── INVENTORY OILS ────────────────────────────────────────────────────────
+  /inventory/oils:
+    get:
+      operationId: listOils
+      tags: [inventory-oils]
+      summary: List all oil inventory
+      responses:
+        "200":
+          description: List of oils
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/OilInventory" }
+    post:
+      operationId: createOil
+      tags: [inventory-oils]
+      summary: Add an oil to inventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OilInventoryInput" }
+      responses:
+        "201":
+          description: Oil created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OilInventory" }
+
+  /inventory/oils/{id}:
+    patch:
+      operationId: updateOil
+      tags: [inventory-oils]
+      summary: Update an oil inventory record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OilInventoryUpdate" }
+      responses:
+        "200":
+          description: Updated oil
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OilInventory" }
+
+  # ─── INVENTORY BOTTLES ─────────────────────────────────────────────────────
+  /inventory/bottles:
+    get:
+      operationId: listBottles
+      tags: [inventory-bottles]
+      summary: List all bottle inventory
+      responses:
+        "200":
+          description: List of bottles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BottleInventory" }
+    post:
+      operationId: createBottle
+      tags: [inventory-bottles]
+      summary: Add bottle stock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BottleInventoryInput" }
+      responses:
+        "201":
+          description: Bottle record created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BottleInventory" }
+
+  /inventory/bottles/{id}:
+    patch:
+      operationId: updateBottle
+      tags: [inventory-bottles]
+      summary: Update a bottle inventory record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BottleInventoryUpdate" }
+      responses:
+        "200":
+          description: Updated bottle
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BottleInventory" }
+
+  # ─── TRANSACTIONS ──────────────────────────────────────────────────────────
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List cash and bank transactions
+      parameters:
+        - name: type
+          in: query
+          schema: { type: ["string", "null"] }
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Transaction" }
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Record a manual transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransactionInput" }
+      responses:
+        "201":
+          description: Transaction created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+
+  /transactions/balance:
+    get:
+      operationId: getBalance
+      tags: [transactions]
+      summary: Get current cash and bank balance
+      responses:
+        "200":
+          description: Balance summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BalanceSummary" }
+
+  # ─── ANALYTICS ─────────────────────────────────────────────────────────────
+  /analytics/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [analytics]
+      summary: Get all dashboard metrics in one call
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+
+  /analytics/sales-trend:
+    get:
+      operationId: getSalesTrend
+      tags: [analytics]
+      summary: Get daily sales trend for charts
+      parameters:
+        - name: days
+          in: query
+          schema: { type: ["integer", "null"] }
+      responses:
+        "200":
+          description: Sales trend data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SalesTrendPoint" }
+
+  /analytics/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [analytics]
+      summary: Get top-selling products
+      responses:
+        "200":
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TopProductStat" }
+
+  /analytics/payment-breakdown:
+    get:
+      operationId: getPaymentBreakdown
+      tags: [analytics]
+      summary: Get revenue breakdown by payment mode
+      responses:
+        "200":
+          description: Payment mode breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PaymentBreakdown" }
+
+  /analytics/top-customers:
+    get:
+      operationId: getTopCustomers
+      tags: [analytics]
+      summary: Get top customers by revenue
+      responses:
+        "200":
+          description: Top customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TopCustomerStat" }
+
+  /analytics/bottle-performance:
+    get:
+      operationId: getBottlePerformance
+      tags: [analytics]
+      summary: Get sales performance by bottle size
+      responses:
+        "200":
+          description: Bottle size performance
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BottlePerformance" }
+
+  /analytics/low-stock:
+    get:
+      operationId: getLowStockAlerts
+      tags: [analytics]
+      summary: Get low stock alerts for oils and bottles
+      responses:
+        "200":
+          description: Low stock items
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LowStockAlerts" }
+
+  # ─── INVOICES ──────────────────────────────────────────────────────────────
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List all invoices
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Invoice" }
+
+  /invoices/{saleId}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get invoice for a sale
+      parameters:
+        - name: saleId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invoice" }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    # ── Sale ──────────────────────────────────────────────────────────────────
+    Sale:
+      type: object
+      required: [id, customerName, contactNumber, perfumeName, bottleSize, quantity, sellingPrice, discount, finalAmount, paymentMode, paymentStatus, createdAt]
+      properties:
+        id: { type: integer }
+        customerId: { type: ["integer", "null"] }
+        customerName: { type: string }
+        contactNumber: { type: string }
+        perfumeName: { type: string }
+        productId: { type: ["integer", "null"] }
+        bottleSize: { type: string }
+        quantity: { type: integer }
+        sellingPrice: { type: number }
+        discount: { type: number }
+        finalAmount: { type: number }
+        paymentMode: { type: string }
+        paymentStatus: { type: string }
+        orderNotes: { type: ["string", "null"] }
+        invoiceNumber: { type: ["string", "null"] }
+        createdAt: { type: string }
+        updatedAt: { type: ["string", "null"] }
+
+    SaleInput:
+      type: object
+      required: [customerName, contactNumber, perfumeName, bottleSize, quantity, sellingPrice, discount, finalAmount, paymentMode, paymentStatus]
+      properties:
+        customerId: { type: ["integer", "null"] }
+        customerName: { type: string }
+        contactNumber: { type: string }
+        perfumeName: { type: string }
+        productId: { type: ["integer", "null"] }
+        bottleSize: { type: string }
+        quantity: { type: integer }
+        sellingPrice: { type: number }
+        discount: { type: number }
+        finalAmount: { type: number }
+        paymentMode: { type: string }
+        paymentStatus: { type: string }
+        orderNotes: { type: ["string", "null"] }
+
+    SaleUpdate:
+      type: object
+      properties:
+        paymentStatus: { type: ["string", "null"] }
+        paymentMode: { type: ["string", "null"] }
+        orderNotes: { type: ["string", "null"] }
+        discount: { type: ["number", "null"] }
+        finalAmount: { type: ["number", "null"] }
+
+    # ── Customer ──────────────────────────────────────────────────────────────
+    Customer:
+      type: object
+      required: [id, name, contactNumber, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        contactNumber: { type: string }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+        totalOrders: { type: integer }
+        totalSpent: { type: number }
+        createdAt: { type: string }
+
+    CustomerInput:
+      type: object
+      required: [name, contactNumber]
+      properties:
+        name: { type: string }
+        contactNumber: { type: string }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+
+    CustomerUpdate:
+      type: object
+      properties:
+        name: { type: ["string", "null"] }
+        contactNumber: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        address: { type: ["string", "null"] }
+
+    # ── Product ───────────────────────────────────────────────────────────────
+    Product:
+      type: object
+      required: [id, name, category, costPrice20ml, costPrice30ml, costPrice50ml, sellingPrice20ml, sellingPrice30ml, sellingPrice50ml, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        oilId: { type: ["integer", "null"] }
+        costPrice20ml: { type: number }
+        costPrice30ml: { type: number }
+        costPrice50ml: { type: number }
+        sellingPrice20ml: { type: number }
+        sellingPrice30ml: { type: number }
+        sellingPrice50ml: { type: number }
+        totalSold: { type: integer }
+        isActive: { type: boolean }
+        createdAt: { type: string }
+
+    ProductInput:
+      type: object
+      required: [name, costPrice20ml, costPrice30ml, costPrice50ml, sellingPrice20ml, sellingPrice30ml, sellingPrice50ml]
+      properties:
+        name: { type: string }
+        category: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        oilId: { type: ["integer", "null"] }
+        costPrice20ml: { type: number }
+        costPrice30ml: { type: number }
+        costPrice50ml: { type: number }
+        sellingPrice20ml: { type: number }
+        sellingPrice30ml: { type: number }
+        sellingPrice50ml: { type: number }
+
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        description: { type: ["string", "null"] }
+        costPrice20ml: { type: ["number", "null"] }
+        costPrice30ml: { type: ["number", "null"] }
+        costPrice50ml: { type: ["number", "null"] }
+        sellingPrice20ml: { type: ["number", "null"] }
+        sellingPrice30ml: { type: ["number", "null"] }
+        sellingPrice50ml: { type: ["number", "null"] }
+        isActive: { type: ["boolean", "null"] }
+
+    # ── Oil Inventory ─────────────────────────────────────────────────────────
+    OilInventory:
+      type: object
+      required: [id, oilName, supplier, costPrice, quantityRemaining, quantityUsed, reorderLevel, updatedAt]
+      properties:
+        id: { type: integer }
+        oilName: { type: string }
+        supplier: { type: ["string", "null"] }
+        costPrice: { type: number }
+        quantityRemaining: { type: number }
+        quantityUsed: { type: number }
+        reorderLevel: { type: number }
+        batchNumber: { type: ["string", "null"] }
+        unit: { type: string }
+        updatedAt: { type: string }
+
+    OilInventoryInput:
+      type: object
+      required: [oilName, costPrice, quantityRemaining, reorderLevel]
+      properties:
+        oilName: { type: string }
+        supplier: { type: ["string", "null"] }
+        costPrice: { type: number }
+        quantityRemaining: { type: number }
+        reorderLevel: { type: number }
+        batchNumber: { type: ["string", "null"] }
+        unit: { type: string }
+
+    OilInventoryUpdate:
+      type: object
+      properties:
+        oilName: { type: ["string", "null"] }
+        supplier: { type: ["string", "null"] }
+        costPrice: { type: ["number", "null"] }
+        quantityRemaining: { type: ["number", "null"] }
+        reorderLevel: { type: ["number", "null"] }
+        batchNumber: { type: ["string", "null"] }
+
+    # ── Bottle Inventory ──────────────────────────────────────────────────────
+    BottleInventory:
+      type: object
+      required: [id, bottleSize, availableStock, usedStock, bottleCost, supplier, updatedAt]
+      properties:
+        id: { type: integer }
+        bottleSize: { type: string }
+        availableStock: { type: integer }
+        usedStock: { type: integer }
+        bottleCost: { type: number }
+        supplier: { type: ["string", "null"] }
+        reorderLevel: { type: integer }
+        updatedAt: { type: string }
+
+    BottleInventoryInput:
+      type: object
+      required: [bottleSize, availableStock, bottleCost]
+      properties:
+        bottleSize: { type: string }
+        availableStock: { type: integer }
+        bottleCost: { type: number }
+        supplier: { type: ["string", "null"] }
+        reorderLevel: { type: integer }
+
+    BottleInventoryUpdate:
+      type: object
+      properties:
+        availableStock: { type: ["integer", "null"] }
+        bottleCost: { type: ["number", "null"] }
+        supplier: { type: ["string", "null"] }
+        reorderLevel: { type: ["integer", "null"] }
+
+    # ── Transaction ───────────────────────────────────────────────────────────
+    Transaction:
+      type: object
+      required: [id, type, amount, mode, description, createdAt]
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        amount: { type: number }
+        mode: { type: string }
+        description: { type: string }
+        referenceId: { type: ["integer", "null"] }
+        createdAt: { type: string }
+
+    TransactionInput:
+      type: object
+      required: [type, amount, mode, description]
+      properties:
+        type: { type: string }
+        amount: { type: number }
+        mode: { type: string }
+        description: { type: string }
+        referenceId: { type: ["integer", "null"] }
+
+    BalanceSummary:
+      type: object
+      required: [cashBalance, bankBalance, totalBalance, pendingReceivables]
+      properties:
+        cashBalance: { type: number }
+        bankBalance: { type: number }
+        totalBalance: { type: number }
+        pendingReceivables: { type: number }
+
+    # ── Analytics ─────────────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [todayRevenue, monthlyRevenue, pendingPayments, ordersToday, inventoryValue, profitEstimate, totalCustomers, totalProducts]
+      properties:
+        todayRevenue: { type: number }
+        monthlyRevenue: { type: number }
+        pendingPayments: { type: number }
+        ordersToday: { type: integer }
+        inventoryValue: { type: number }
+        profitEstimate: { type: number }
+        totalCustomers: { type: integer }
+        totalProducts: { type: integer }
+        cashBalance: { type: number }
+        bankBalance: { type: number }
+        revenueGrowth: { type: number }
+
+    SalesTrendPoint:
+      type: object
+      required: [date, revenue, orders]
+      properties:
+        date: { type: string }
+        revenue: { type: number }
+        orders: { type: integer }
+
+    TopProductStat:
+      type: object
+      required: [productName, totalSold, totalRevenue, percentage]
+      properties:
+        productName: { type: string }
+        totalSold: { type: integer }
+        totalRevenue: { type: number }
+        percentage: { type: number }
+
+    PaymentBreakdown:
+      type: object
+      required: [mode, amount, count, percentage]
+      properties:
+        mode: { type: string }
+        amount: { type: number }
+        count: { type: integer }
+        percentage: { type: number }
+
+    TopCustomerStat:
+      type: object
+      required: [customerId, customerName, totalOrders, totalSpent]
+      properties:
+        customerId: { type: integer }
+        customerName: { type: string }
+        contactNumber: { type: string }
+        totalOrders: { type: integer }
+        totalSpent: { type: number }
+
+    BottlePerformance:
+      type: object
+      required: [bottleSize, totalSold, totalRevenue, percentage]
+      properties:
+        bottleSize: { type: string }
+        totalSold: { type: integer }
+        totalRevenue: { type: number }
+        percentage: { type: number }
+
+    LowStockAlerts:
+      type: object
+      required: [oils, bottles]
+      properties:
+        oils:
+          type: array
+          items: { $ref: "#/components/schemas/OilInventory" }
+        bottles:
+          type: array
+          items: { $ref: "#/components/schemas/BottleInventory" }
+
+    # ── Invoice ───────────────────────────────────────────────────────────────
+    Invoice:
+      type: object
+      required: [id, saleId, invoiceNumber, customerName, perfumeName, bottleSize, quantity, sellingPrice, discount, finalAmount, paymentMode, paymentStatus, createdAt]
+      properties:
+        id: { type: integer }
+        saleId: { type: integer }
+        invoiceNumber: { type: string }
+        customerName: { type: string }
+        contactNumber: { type: string }
+        perfumeName: { type: string }
+        bottleSize: { type: string }
+        quantity: { type: integer }
+        sellingPrice: { type: number }
+        discount: { type: number }
+        finalAmount: { type: number }
+        paymentMode: { type: string }
+        paymentStatus: { type: string }
+        orderNotes: { type: ["string", "null"] }
+        createdAt: { type: string }
