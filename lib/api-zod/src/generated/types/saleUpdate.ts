@@ -8,13 +8,25 @@
 
 export interface SaleUpdate {
   /** @nullable */
-  paymentStatus?: string | null;
+  customerName?: string | null;
   /** @nullable */
-  paymentMode?: string | null;
+  contactNumber?: string | null;
   /** @nullable */
-  orderNotes?: string | null;
+  perfumeName?: string | null;
+  /** @nullable */
+  bottleSize?: string | null;
+  /** @nullable */
+  quantity?: number | null;
+  /** @nullable */
+  sellingPrice?: number | null;
   /** @nullable */
   discount?: number | null;
   /** @nullable */
   finalAmount?: number | null;
+  /** @nullable */
+  paymentMode?: string | null;
+  /** @nullable */
+  paymentStatus?: string | null;
+  /** @nullable */
+  orderNotes?: string | null;
 }

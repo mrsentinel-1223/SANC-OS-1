@@ -10,7 +10,8 @@ export interface SaleInput {
   /** @nullable */
   customerId?: number | null;
   customerName: string;
-  contactNumber: string;
+  /** @nullable */
+  contactNumber?: string | null;
   perfumeName: string;
   /** @nullable */
   productId?: number | null;

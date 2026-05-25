@@ -52,7 +52,7 @@ export default function Inventory() {
 
   const openAddOil = () => { setOilForm(emptyOil); setEditOilId(null); setShowOilForm(true); };
   const openEditOil = (o: NonNullable<typeof oils>[number]) => {
-    setOilForm({ oilName: o.oilName, supplier: o.supplier ?? "", costPrice: String(o.costPrice), quantityRemaining: String(o.quantityRemaining), unit: o.unit, reorderLevel: String(o.reorderLevel), batchNumber: o.batchNumber ?? "" });
+    setOilForm({ oilName: o.oilName, supplier: o.supplier ?? "", costPrice: String(o.costPrice), quantityRemaining: String(o.quantityRemaining), unit: o.unit ?? "ml", reorderLevel: String(o.reorderLevel), batchNumber: o.batchNumber ?? "" });
     setEditOilId(o.id); setShowOilForm(true);
   };
   const handleSaveOil = () => {

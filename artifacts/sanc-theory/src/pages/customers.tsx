@@ -42,14 +42,22 @@ export default function Customers() {
   };
 
   const handleSubmit = () => {
-    const data = { name: form.name, contactNumber: form.contactNumber || null, email: form.email || null, address: form.address || null };
+    if (!form.name.trim()) return;
+    const data = {
+      name: form.name.trim(),
+      contactNumber: form.contactNumber || null,
+      email: form.email || null,
+      address: form.address || null,
+    };
     if (editId !== null) {
       updateCustomer.mutate({ id: editId, data }, {
-        onSuccess: () => { toast({ title: "Customer updated" }); invalidate(); setShowForm(false); },
+        onSuccess: () => { toast({ title: "Client updated" }); invalidate(); setShowForm(false); },
+        onError: (e) => toast({ title: "Error", description: String(e), variant: "destructive" }),
       });
     } else {
       createCustomer.mutate({ data }, {
-        onSuccess: () => { toast({ title: "Customer added" }); invalidate(); setShowForm(false); },
+        onSuccess: () => { toast({ title: "Client added" }); invalidate(); setShowForm(false); },
+        onError: (e) => toast({ title: "Error", description: String(e), variant: "destructive" }),
       });
     }
   };
@@ -57,14 +65,15 @@ export default function Customers() {
   const handleDelete = () => {
     if (!deleteId) return;
     deleteCustomer.mutate({ id: deleteId }, {
-      onSuccess: () => { toast({ title: "Customer deleted" }); invalidate(); setDeleteId(null); },
+      onSuccess: () => { toast({ title: "Client deleted" }); invalidate(); setDeleteId(null); },
     });
   };
 
   const field = (key: keyof CustomerForm, label: string, placeholder = "") => (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Input value={form[key]} placeholder={placeholder} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
+      <Input value={form[key]} placeholder={placeholder}
+        onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
     </div>
   );
 
@@ -72,10 +81,10 @@ export default function Customers() {
     <PageTransition className="p-6 md:p-10 max-w-[1600px] mx-auto space-y-8">
       <div className="flex justify-between items-end">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Clientele</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Clients</h1>
           <p className="text-muted-foreground mt-2">Customer relationship management.</p>
         </div>
-        <Button onClick={openAdd}><Plus className="mr-2 h-4 w-4" />Add Customer</Button>
+        <Button onClick={openAdd}><Plus className="mr-2 h-4 w-4" />Add Client</Button>
       </div>
 
       <div className="border border-border rounded-md bg-card/50 backdrop-blur-sm overflow-hidden">
@@ -101,7 +110,7 @@ export default function Customers() {
             ) : customers?.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                  No customers yet. Add your first customer above.
+                  No clients yet. Add your first client above.
                 </TableCell>
               </TableRow>
             ) : (
@@ -134,18 +143,19 @@ export default function Customers() {
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{editId !== null ? "Edit Customer" : "Add Customer"}</DialogTitle>
+            <DialogTitle>{editId !== null ? "Edit Client" : "Add Client"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
-            {field("name", "Full Name", "e.g. Aisha Malik")}
-            {field("contactNumber", "Contact Number", "+91 98765 43210")}
+            {field("name", "Full Name *", "e.g. Aisha Malik")}
+            {field("contactNumber", "Phone Number", "+91 98765 43210")}
             {field("email", "Email", "optional")}
             {field("address", "Address", "optional")}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
-            <Button onClick={handleSubmit} disabled={!form.name || createCustomer.isPending || updateCustomer.isPending}>
-              {editId !== null ? "Update" : "Add Customer"}
+            <Button onClick={handleSubmit}
+              disabled={!form.name.trim() || createCustomer.isPending || updateCustomer.isPending}>
+              {editId !== null ? "Update Client" : "Add Client"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -156,12 +166,13 @@ export default function Customers() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{deleteName}"?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove this customer. Their sales history will not be affected.
+              This will permanently remove this client. Their sales history will not be affected.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>

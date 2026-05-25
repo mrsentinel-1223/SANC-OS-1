@@ -54,7 +54,7 @@ export const ListSalesResponse = zod.array(ListSalesResponseItem)
 export const CreateSaleBody = zod.object({
   "customerId": zod.number().nullish(),
   "customerName": zod.string(),
-  "contactNumber": zod.string(),
+  "contactNumber": zod.string().nullish(),
   "perfumeName": zod.string(),
   "productId": zod.number().nullish(),
   "bottleSize": zod.string(),
@@ -104,11 +104,17 @@ export const UpdateSaleParams = zod.object({
 })
 
 export const UpdateSaleBody = zod.object({
-  "paymentStatus": zod.string().nullish(),
-  "paymentMode": zod.string().nullish(),
-  "orderNotes": zod.string().nullish(),
+  "customerName": zod.string().nullish(),
+  "contactNumber": zod.string().nullish(),
+  "perfumeName": zod.string().nullish(),
+  "bottleSize": zod.string().nullish(),
+  "quantity": zod.number().nullish(),
+  "sellingPrice": zod.number().nullish(),
   "discount": zod.number().nullish(),
-  "finalAmount": zod.number().nullish()
+  "finalAmount": zod.number().nullish(),
+  "paymentMode": zod.string().nullish(),
+  "paymentStatus": zod.string().nullish(),
+  "orderNotes": zod.string().nullish()
 })
 
 export const UpdateSaleResponse = zod.object({
@@ -189,7 +195,7 @@ export const ListCustomersResponse = zod.array(ListCustomersResponseItem)
  */
 export const CreateCustomerBody = zod.object({
   "name": zod.string(),
-  "contactNumber": zod.string(),
+  "contactNumber": zod.string().nullish(),
   "email": zod.string().nullish(),
   "address": zod.string().nullish()
 })

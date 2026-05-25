@@ -8,7 +8,8 @@
 
 export interface CustomerInput {
   name: string;
-  contactNumber: string;
+  /** @nullable */
+  contactNumber?: string | null;
   /** @nullable */
   email?: string | null;
   /** @nullable */
