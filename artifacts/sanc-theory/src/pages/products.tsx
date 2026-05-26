@@ -104,7 +104,7 @@ export default function Products() {
     <div className="space-y-1.5">
       <Label>{label}</Label>
       <Input type={type} value={form[key]} placeholder={placeholder}
-        onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} />
+        onChange={e => setForm(prev => ({ ...prev, [key]: e.target.value }))} />
     </div>
   );
 
