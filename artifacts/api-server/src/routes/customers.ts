@@ -12,7 +12,10 @@ router.get("/customers", async (_req, res) => {
 
 router.post("/customers", async (req, res) => {
   const body = CreateCustomerBody.parse(req.body);
-  const [customer] = await db.insert(customersTable).values(body).returning();
+  const [customer] = await db.insert(customersTable).values({
+    ...body,
+    contactNumber: body.contactNumber ?? "",
+  }).returning();
   res.status(201).json(formatCustomer(customer));
 });
 
