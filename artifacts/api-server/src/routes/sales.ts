@@ -45,6 +45,7 @@ router.post("/sales", async (req, res) => {
     .insert(salesTable)
     .values({
       ...body,
+      contactNumber: body.contactNumber ?? "",
       sellingPrice: String(body.sellingPrice),
       discount: String(body.discount),
       finalAmount: String(body.finalAmount),
