@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, salesTable, customersTable, inventoryBottlesTable, transactionsTable } from "@workspace/db";
-import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql, ilike } from "drizzle-orm";
 import {
   CreateSaleBody,
   UpdateSaleBody,
@@ -41,10 +41,30 @@ router.post("/sales", async (req, res) => {
 
   const invoiceNumber = generateInvoiceNumber();
 
+  // Auto-create or resolve customer by name
+  let resolvedCustomerId = body.customerId ?? null;
+  if (!resolvedCustomerId && body.customerName) {
+    const [existing] = await db
+      .select({ id: customersTable.id })
+      .from(customersTable)
+      .where(ilike(customersTable.name, body.customerName));
+
+    if (existing) {
+      resolvedCustomerId = existing.id;
+    } else {
+      const [created] = await db
+        .insert(customersTable)
+        .values({ name: body.customerName, contactNumber: body.contactNumber ?? "" })
+        .returning();
+      resolvedCustomerId = created.id;
+    }
+  }
+
   const [sale] = await db
     .insert(salesTable)
     .values({
       ...body,
+      customerId: resolvedCustomerId,
       contactNumber: body.contactNumber ?? "",
       sellingPrice: String(body.sellingPrice),
       discount: String(body.discount),
@@ -64,15 +84,15 @@ router.post("/sales", async (req, res) => {
     })
     .where(eq(inventoryBottlesTable.bottleSize, bottleSize));
 
-  // Update customer stats if customerId provided
-  if (body.customerId) {
+  // Update customer stats
+  if (resolvedCustomerId) {
     await db
       .update(customersTable)
       .set({
         totalOrders: sql`${customersTable.totalOrders} + 1`,
         totalSpent: sql`${customersTable.totalSpent} + ${body.finalAmount}`,
       })
-      .where(eq(customersTable.id, body.customerId));
+      .where(eq(customersTable.id, resolvedCustomerId));
   }
 
   // Record transaction if paid
@@ -112,6 +132,7 @@ router.patch("/sales/:id", async (req, res): Promise<void> => {
   if (body.orderNotes != null) updateData.orderNotes = body.orderNotes;
   if (body.discount != null) updateData.discount = String(body.discount);
   if (body.finalAmount != null) updateData.finalAmount = String(body.finalAmount);
+  if (body.invoiceNumber != null) updateData.invoiceNumber = body.invoiceNumber;
 
   const [sale] = await db
     .update(salesTable)

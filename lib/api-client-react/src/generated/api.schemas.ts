@@ -77,6 +77,8 @@ export interface SaleUpdate {
   paymentStatus?: string | null;
   /** @nullable */
   orderNotes?: string | null;
+  /** @nullable */
+  invoiceNumber?: string | null;
 }
 
 export interface Customer {
@@ -277,6 +279,8 @@ export interface DashboardSummary {
   todayRevenue: number;
   monthlyRevenue: number;
   pendingPayments: number;
+  partialAmount?: number;
+  partialCount?: number;
   ordersToday: number;
   inventoryValue: number;
   profitEstimate: number;
@@ -344,6 +348,44 @@ export interface Invoice {
   /** @nullable */
   orderNotes?: string | null;
   createdAt: string;
+}
+
+export interface PackagingItem {
+  id: number;
+  name: string;
+  category: string;
+  stockQuantity: number;
+  usedQuantity: number;
+  reorderLevel: number;
+  costPerUnit: number;
+  /** @nullable */
+  supplier?: string | null;
+  updatedAt: string;
+}
+
+export interface PackagingItemInput {
+  name: string;
+  category?: string;
+  stockQuantity?: number;
+  reorderLevel?: number;
+  costPerUnit?: number;
+  /** @nullable */
+  supplier?: string | null;
+}
+
+export interface PackagingItemUpdate {
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  stockQuantity?: number | null;
+  /** @nullable */
+  reorderLevel?: number | null;
+  /** @nullable */
+  costPerUnit?: number | null;
+  /** @nullable */
+  supplier?: string | null;
 }
 
 export type ListSalesParams = {

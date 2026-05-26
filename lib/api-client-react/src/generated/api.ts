@@ -38,6 +38,9 @@ import type {
   OilInventory,
   OilInventoryInput,
   OilInventoryUpdate,
+  PackagingItem,
+  PackagingItemInput,
+  PackagingItemUpdate,
   PaymentBreakdown,
   Product,
   ProductInput,
@@ -1974,6 +1977,296 @@ export const useDeleteBottle = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteBottleMutationOptions(options));
+    }
+
+export const getListPackagingUrl = () => {
+
+
+
+
+  return `/api/inventory/packaging`
+}
+
+/**
+ * @summary List all packaging items
+ */
+export const listPackaging = async ( options?: RequestInit): Promise<PackagingItem[]> => {
+
+  return customFetch<PackagingItem[]>(getListPackagingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPackagingQueryKey = () => {
+    return [
+    `/api/inventory/packaging`
+    ] as const;
+    }
+
+
+export const getListPackagingQueryOptions = <TData = Awaited<ReturnType<typeof listPackaging>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPackaging>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPackagingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPackaging>>> = ({ signal }) => listPackaging({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPackaging>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPackagingQueryResult = NonNullable<Awaited<ReturnType<typeof listPackaging>>>
+export type ListPackagingQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all packaging items
+ */
+
+export function useListPackaging<TData = Awaited<ReturnType<typeof listPackaging>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPackaging>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPackagingQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreatePackagingUrl = () => {
+
+
+
+
+  return `/api/inventory/packaging`
+}
+
+/**
+ * @summary Add a packaging item
+ */
+export const createPackaging = async (packagingItemInput: PackagingItemInput, options?: RequestInit): Promise<PackagingItem> => {
+
+  return customFetch<PackagingItem>(getCreatePackagingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      packagingItemInput,)
+  }
+);}
+
+
+
+
+export const getCreatePackagingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPackaging>>, TError,{data: BodyType<PackagingItemInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPackaging>>, TError,{data: BodyType<PackagingItemInput>}, TContext> => {
+
+const mutationKey = ['createPackaging'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPackaging>>, {data: BodyType<PackagingItemInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPackaging(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePackagingMutationResult = NonNullable<Awaited<ReturnType<typeof createPackaging>>>
+    export type CreatePackagingMutationBody = BodyType<PackagingItemInput>
+    export type CreatePackagingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a packaging item
+ */
+export const useCreatePackaging = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPackaging>>, TError,{data: BodyType<PackagingItemInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPackaging>>,
+        TError,
+        {data: BodyType<PackagingItemInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePackagingMutationOptions(options));
+    }
+
+export const getUpdatePackagingUrl = (id: number,) => {
+
+
+
+
+  return `/api/inventory/packaging/${id}`
+}
+
+/**
+ * @summary Update a packaging item
+ */
+export const updatePackaging = async (id: number,
+    packagingItemUpdate: PackagingItemUpdate, options?: RequestInit): Promise<PackagingItem> => {
+
+  return customFetch<PackagingItem>(getUpdatePackagingUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      packagingItemUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdatePackagingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePackaging>>, TError,{id: number;data: BodyType<PackagingItemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePackaging>>, TError,{id: number;data: BodyType<PackagingItemUpdate>}, TContext> => {
+
+const mutationKey = ['updatePackaging'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePackaging>>, {id: number;data: BodyType<PackagingItemUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePackaging(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePackagingMutationResult = NonNullable<Awaited<ReturnType<typeof updatePackaging>>>
+    export type UpdatePackagingMutationBody = BodyType<PackagingItemUpdate>
+    export type UpdatePackagingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a packaging item
+ */
+export const useUpdatePackaging = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePackaging>>, TError,{id: number;data: BodyType<PackagingItemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePackaging>>,
+        TError,
+        {id: number;data: BodyType<PackagingItemUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdatePackagingMutationOptions(options));
+    }
+
+export const getDeletePackagingUrl = (id: number,) => {
+
+
+
+
+  return `/api/inventory/packaging/${id}`
+}
+
+/**
+ * @summary Delete a packaging item
+ */
+export const deletePackaging = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePackagingUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePackagingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePackaging>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePackaging>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePackaging'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePackaging>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePackaging(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePackagingMutationResult = NonNullable<Awaited<ReturnType<typeof deletePackaging>>>
+
+    export type DeletePackagingMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a packaging item
+ */
+export const useDeletePackaging = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePackaging>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePackaging>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePackagingMutationOptions(options));
     }
 
 export const getListTransactionsUrl = (params?: ListTransactionsParams,) => {

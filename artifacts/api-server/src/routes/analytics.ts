@@ -30,9 +30,14 @@ router.get("/analytics/dashboard", async (_req, res) => {
     );
 
   const [pendingResult] = await db
-    .select({ total: sum(salesTable.finalAmount) })
+    .select({ total: sum(salesTable.finalAmount), cnt: count(salesTable.id) })
     .from(salesTable)
     .where(sql`${salesTable.paymentStatus} IN ('Pending', 'Partial')`);
+
+  const [partialResult] = await db
+    .select({ total: sum(salesTable.finalAmount), cnt: count(salesTable.id) })
+    .from(salesTable)
+    .where(sql`${salesTable.paymentStatus} = 'Partial'`);
 
   const [customerCount] = await db.select({ cnt: count(customersTable.id) }).from(customersTable);
   const [productCount] = await db.select({ cnt: count(productsTable.id) }).from(productsTable);
@@ -62,6 +67,8 @@ router.get("/analytics/dashboard", async (_req, res) => {
     todayRevenue: parseFloat(String(todayResult?.total) || "0"),
     monthlyRevenue,
     pendingPayments: parseFloat(String(pendingResult?.total) || "0"),
+    partialAmount: parseFloat(String(partialResult?.total) || "0"),
+    partialCount: Number(partialResult?.cnt ?? 0),
     ordersToday: Number(todayResult?.cnt ?? 0),
     inventoryValue: Math.round(inventoryValue * 100) / 100,
     profitEstimate: Math.round(monthlyRevenue * 0.4 * 100) / 100,

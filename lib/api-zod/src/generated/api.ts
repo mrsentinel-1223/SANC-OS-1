@@ -114,7 +114,8 @@ export const UpdateSaleBody = zod.object({
   "finalAmount": zod.number().nullish(),
   "paymentMode": zod.string().nullish(),
   "paymentStatus": zod.string().nullish(),
-  "orderNotes": zod.string().nullish()
+  "orderNotes": zod.string().nullish(),
+  "invoiceNumber": zod.string().nullish()
 })
 
 export const UpdateSaleResponse = zod.object({
@@ -526,6 +527,73 @@ export const DeleteBottleParams = zod.object({
 
 
 /**
+ * @summary List all packaging items
+ */
+export const ListPackagingResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "stockQuantity": zod.number(),
+  "usedQuantity": zod.number(),
+  "reorderLevel": zod.number(),
+  "costPerUnit": zod.number(),
+  "supplier": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+export const ListPackagingResponse = zod.array(ListPackagingResponseItem)
+
+
+/**
+ * @summary Add a packaging item
+ */
+export const CreatePackagingBody = zod.object({
+  "name": zod.string(),
+  "category": zod.string().optional(),
+  "stockQuantity": zod.number().optional(),
+  "reorderLevel": zod.number().optional(),
+  "costPerUnit": zod.number().optional(),
+  "supplier": zod.string().nullish()
+})
+
+
+/**
+ * @summary Update a packaging item
+ */
+export const UpdatePackagingParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePackagingBody = zod.object({
+  "name": zod.string().nullish(),
+  "category": zod.string().nullish(),
+  "stockQuantity": zod.number().nullish(),
+  "reorderLevel": zod.number().nullish(),
+  "costPerUnit": zod.number().nullish(),
+  "supplier": zod.string().nullish()
+})
+
+export const UpdatePackagingResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "stockQuantity": zod.number(),
+  "usedQuantity": zod.number(),
+  "reorderLevel": zod.number(),
+  "costPerUnit": zod.number(),
+  "supplier": zod.string().nullish(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a packaging item
+ */
+export const DeletePackagingParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List cash and bank transactions
  */
 export const ListTransactionsQueryParams = zod.object({
@@ -582,6 +650,8 @@ export const GetDashboardResponse = zod.object({
   "todayRevenue": zod.number(),
   "monthlyRevenue": zod.number(),
   "pendingPayments": zod.number(),
+  "partialAmount": zod.number().optional(),
+  "partialCount": zod.number().optional(),
   "ordersToday": zod.number(),
   "inventoryValue": zod.number(),
   "profitEstimate": zod.number(),
