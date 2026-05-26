@@ -10,6 +10,8 @@ export interface DashboardSummary {
   todayRevenue: number;
   monthlyRevenue: number;
   pendingPayments: number;
+  partialAmount?: number;
+  partialCount?: number;
   ordersToday: number;
   inventoryValue: number;
   profitEstimate: number;

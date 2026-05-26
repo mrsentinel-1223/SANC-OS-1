@@ -1,0 +1,4 @@
+- [Drizzle numeric columns](drizzle-numeric.md) — always parseFloat(String(value)) before JSON; numeric columns return strings from Drizzle
+- [API schema patterns](api-schema-patterns.md) — contactNumber is NOT NULL in sales/customers: always ?? "" on insert; Express early-return handlers need : Promise<void> return type
+- [LowStockAlerts structure](low-stock-alerts.md) — LowStockAlerts is { oils: OilInventory[]; bottles: BottleInventory[] }, NOT a flat array
+- [Packaging inventory](packaging-inventory.md) — packagingItemsTable added to DB; deduction is client-side via updatePackaging.mutate with newQty = currentStock - deductQty

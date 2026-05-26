@@ -29,4 +29,6 @@ export interface SaleUpdate {
   paymentStatus?: string | null;
   /** @nullable */
   orderNotes?: string | null;
+  /** @nullable */
+  invoiceNumber?: string | null;
 }

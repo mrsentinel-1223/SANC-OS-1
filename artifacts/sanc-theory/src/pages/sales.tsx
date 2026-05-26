@@ -14,11 +14,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { format } from "date-fns";
 import { Link } from "wouter";
-import { Plus, CheckCircle2, Trash2, Pencil } from "lucide-react";
+import { Plus, CheckCircle2, Trash2, Pencil, Download } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
 type EditForm = {
+  invoiceNumber: string;
   customerName: string;
   contactNumber: string;
   perfumeName: string;
@@ -37,6 +38,33 @@ const statusColors: Record<string, string> = {
   Pending: "bg-amber-500/10 text-amber-500 hover:bg-amber-500/20",
   Partial: "bg-blue-500/10 text-blue-400 hover:bg-blue-500/20",
 };
+
+function exportCSV(sales: Sale[]) {
+  const headers = ["Invoice", "Date", "Client", "Phone", "Perfume", "Size", "Qty", "Unit Price", "Discount", "Final Amount", "Mode", "Status", "Notes"];
+  const rows = sales.map(s => [
+    s.invoiceNumber ?? "",
+    format(new Date(s.createdAt), "yyyy-MM-dd"),
+    s.customerName,
+    s.contactNumber ?? "",
+    s.perfumeName,
+    s.bottleSize,
+    s.quantity,
+    Number(s.sellingPrice).toFixed(2),
+    Number(s.discount).toFixed(2),
+    Number(s.finalAmount).toFixed(2),
+    s.paymentMode,
+    s.paymentStatus,
+    s.orderNotes ?? "",
+  ]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sanc-sales-${format(new Date(), "yyyyMMdd")}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function Sales() {
   const { data: sales, isLoading } = useListSales();
@@ -65,6 +93,7 @@ export default function Sales() {
   const openEdit = (sale: Sale) => {
     setEditSale(sale);
     setEditForm({
+      invoiceNumber: sale.invoiceNumber ?? "",
       customerName: sale.customerName,
       contactNumber: sale.contactNumber ?? "",
       perfumeName: sale.perfumeName,
@@ -84,11 +113,12 @@ export default function Sales() {
     const qty = parseInt(editForm.quantity) || editSale.quantity;
     const sp = parseFloat(editForm.sellingPrice) || editSale.sellingPrice;
     const disc = parseFloat(editForm.discount);
-    const fa = parseFloat(editForm.finalAmount) || (sp * qty - disc);
+    const fa = parseFloat(editForm.finalAmount) || (sp * qty - (isNaN(disc) ? 0 : disc));
 
     updateSale.mutate({
       id: editSale.id,
       data: {
+        invoiceNumber: editForm.invoiceNumber || null,
         customerName: editForm.customerName || null,
         contactNumber: editForm.contactNumber || null,
         perfumeName: editForm.perfumeName || null,
@@ -116,21 +146,29 @@ export default function Sales() {
   );
 
   return (
-    <PageTransition className="p-6 md:p-10 max-w-[1600px] mx-auto space-y-8">
-      <div className="flex justify-between items-end">
+    <PageTransition className="p-4 md:p-8 max-w-[1600px] mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Sales Ledger</h1>
-          <p className="text-muted-foreground mt-2">All recorded transactions.</p>
+          <p className="text-muted-foreground mt-1">All recorded transactions.</p>
         </div>
-        <Button asChild>
-          <Link href="/sales/new"><Plus className="mr-2 h-4 w-4" /> Record Sale</Link>
-        </Button>
+        <div className="flex gap-2">
+          {sales && sales.length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => exportCSV(sales)}>
+              <Download className="mr-1.5 h-4 w-4" /> Export CSV
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/sales/new"><Plus className="mr-2 h-4 w-4" /> Record Sale</Link>
+          </Button>
+        </div>
       </div>
 
-      <div className="border border-border rounded-md bg-card/50 backdrop-blur-sm overflow-hidden">
+      <div className="border border-border rounded-md bg-card/50 backdrop-blur-sm overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
+              <TableHead>Invoice</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Client</TableHead>
               <TableHead>Perfume</TableHead>
@@ -146,24 +184,26 @@ export default function Sales() {
             {isLoading ? (
               [1, 2, 3, 4].map(i => (
                 <TableRow key={i} className="border-border">
-                  {[1,2,3,4,5,6,7,8,9].map(j => <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>)}
+                  {Array(10).fill(0).map((_, j) => <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>)}
                 </TableRow>
               ))
             ) : sales?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
-                  No sales recorded yet. <Link href="/sales/new" className="underline">Record your first sale</Link>
+                <TableCell colSpan={10} className="h-24 text-center text-muted-foreground">
+                  No sales recorded yet.{" "}
+                  <Link href="/sales/new" className="underline">Record your first sale</Link>
                 </TableCell>
               </TableRow>
             ) : (
               sales?.map((sale) => (
                 <TableRow key={sale.id} className="border-border group">
-                  <TableCell className="text-muted-foreground text-sm">{format(new Date(sale.createdAt), 'MMM dd, yyyy')}</TableCell>
-                  <TableCell className="font-medium">{sale.customerName}</TableCell>
-                  <TableCell>{sale.perfumeName}</TableCell>
+                  <TableCell className="text-muted-foreground text-xs font-mono">{sale.invoiceNumber ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{format(new Date(sale.createdAt), 'dd MMM yy')}</TableCell>
+                  <TableCell className="font-medium whitespace-nowrap">{sale.customerName}</TableCell>
+                  <TableCell className="whitespace-nowrap">{sale.perfumeName}</TableCell>
                   <TableCell className="text-muted-foreground">{sale.bottleSize}</TableCell>
                   <TableCell className="text-muted-foreground">{sale.quantity}</TableCell>
-                  <TableCell className="font-mono">₹{Number(sale.finalAmount).toLocaleString()}</TableCell>
+                  <TableCell className="font-mono whitespace-nowrap">₹{Number(sale.finalAmount).toLocaleString("en-IN")}</TableCell>
                   <TableCell className="text-muted-foreground text-sm">{sale.paymentMode}</TableCell>
                   <TableCell>
                     <Badge variant="secondary" className={statusColors[sale.paymentStatus] ?? "bg-muted/30"}>
@@ -178,7 +218,7 @@ export default function Sales() {
                           <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                         </Button>
                       )}
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Edit Sale"
+                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Edit"
                         onClick={() => openEdit(sale)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
@@ -201,6 +241,7 @@ export default function Sales() {
           <DialogHeader><DialogTitle>Edit Sale</DialogTitle></DialogHeader>
           {editForm && (
             <div className="space-y-4 py-2 max-h-[70vh] overflow-y-auto pr-1">
+              {ef("invoiceNumber", "Invoice Number", "text", "SANC-YYMM-0001")}
               <div className="grid grid-cols-2 gap-4">
                 {ef("customerName", "Client Name")}
                 {ef("contactNumber", "Phone Number")}
@@ -254,7 +295,7 @@ export default function Sales() {
               </div>
               <div className="space-y-1.5">
                 <Label>Notes</Label>
-                <Textarea value={editForm.orderNotes} rows={2} placeholder="Optional notes..."
+                <Textarea value={editForm.orderNotes} rows={2} placeholder="Optional..."
                   onChange={e => setEditForm(f => f ? { ...f, orderNotes: e.target.value } : f)} />
               </div>
             </div>
@@ -276,7 +317,7 @@ export default function Sales() {
             <AlertDialogDescription>
               <span className="font-medium text-foreground">{deleteSaleRef}</span>
               <br />
-              This will permanently remove the sale record. Bottle inventory will not be automatically restored.
+              Permanent removal. Bottle inventory will not be auto-restored.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

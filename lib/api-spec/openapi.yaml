@@ -19,6 +19,8 @@ tags:
     description: Perfume oil inventory
   - name: inventory-bottles
     description: Bottle inventory
+  - name: inventory-packaging
+    description: Packaging inventory (boxes, potlis, bags)
   - name: transactions
     description: Cash and bank transactions
   - name: analytics
@@ -454,6 +456,70 @@ paths:
         "204":
           description: Deleted
 
+  # ─── PACKAGING INVENTORY ────────────────────────────────────────────────────
+  /inventory/packaging:
+    get:
+      operationId: listPackaging
+      tags: [inventory-packaging]
+      summary: List all packaging items
+      responses:
+        "200":
+          description: List of packaging items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PackagingItem" }
+    post:
+      operationId: createPackaging
+      tags: [inventory-packaging]
+      summary: Add a packaging item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PackagingItemInput" }
+      responses:
+        "201":
+          description: Packaging item created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PackagingItem" }
+
+  /inventory/packaging/{id}:
+    patch:
+      operationId: updatePackaging
+      tags: [inventory-packaging]
+      summary: Update a packaging item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PackagingItemUpdate" }
+      responses:
+        "200":
+          description: Updated packaging item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PackagingItem" }
+    delete:
+      operationId: deletePackaging
+      tags: [inventory-packaging]
+      summary: Delete a packaging item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
   # ─── TRANSACTIONS ──────────────────────────────────────────────────────────
   /transactions:
     get:
@@ -708,6 +774,7 @@ components:
         paymentMode: { type: ["string", "null"] }
         paymentStatus: { type: ["string", "null"] }
         orderNotes: { type: ["string", "null"] }
+        invoiceNumber: { type: ["string", "null"] }
 
     # ── Customer ──────────────────────────────────────────────────────────────
     Customer:
@@ -899,6 +966,8 @@ components:
         todayRevenue: { type: number }
         monthlyRevenue: { type: number }
         pendingPayments: { type: number }
+        partialAmount: { type: number }
+        partialCount: { type: integer }
         ordersToday: { type: integer }
         inventoryValue: { type: number }
         profitEstimate: { type: number }
@@ -984,3 +1053,39 @@ components:
         paymentStatus: { type: string }
         orderNotes: { type: ["string", "null"] }
         createdAt: { type: string }
+
+    # ── Packaging Inventory ───────────────────────────────────────────────────
+    PackagingItem:
+      type: object
+      required: [id, name, category, stockQuantity, usedQuantity, reorderLevel, costPerUnit, updatedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        stockQuantity: { type: integer }
+        usedQuantity: { type: integer }
+        reorderLevel: { type: integer }
+        costPerUnit: { type: number }
+        supplier: { type: ["string", "null"] }
+        updatedAt: { type: string }
+
+    PackagingItemInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        category: { type: string }
+        stockQuantity: { type: integer }
+        reorderLevel: { type: integer }
+        costPerUnit: { type: number }
+        supplier: { type: ["string", "null"] }
+
+    PackagingItemUpdate:
+      type: object
+      properties:
+        name: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        stockQuantity: { type: ["integer", "null"] }
+        reorderLevel: { type: ["integer", "null"] }
+        costPerUnit: { type: ["number", "null"] }
+        supplier: { type: ["string", "null"] }

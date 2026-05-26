@@ -14,6 +14,7 @@ import Inventory from "@/pages/inventory";
 import Transactions from "@/pages/transactions";
 import Invoices from "@/pages/invoices";
 import Analytics from "@/pages/analytics";
+import Export from "@/pages/export";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +38,7 @@ function Router() {
         <Route path="/transactions" component={Transactions} />
         <Route path="/invoices" component={Invoices} />
         <Route path="/analytics" component={Analytics} />
+        <Route path="/export" component={Export} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
